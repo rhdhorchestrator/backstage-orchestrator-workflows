@@ -1,0 +1,83 @@
+{
+    "$id": "classpath:/schemas/test-example-active-widget__main-schema.json",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Test ExampleActiveWidget",
+    "type": "object",
+    "description": "Custom Active widget registered through the public form widgets API",
+    "properties": {
+      "basicTests": {
+        "type": "object",
+        "title": "Basic ExampleActiveWidget Tests",
+        "description": "Fetched boolean rendered by ExampleActiveWidget",
+        "properties": {
+          "basicFeature": {
+            "type": "boolean",
+            "title": "Example Feature Flag",
+            "description": "Fetches a boolean from the product stock",
+            "ui:widget": "ExampleActiveWidget",
+            "ui:props": {
+              "fetch:url": "$${{backend.baseUrl}}/api/proxy/dummyjson/products/1",
+              "fetch:response:value": "stock > 50"
+            }
+          }
+        }
+      },
+      "retriggerTests": {
+        "type": "object",
+        "title": "Example Retrigger Tests",
+        "description": "Refetches when the product id changes",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "title": "Product ID (Simulating Tenant)",
+            "description": "Select a product ID to refetch the example widget",
+            "enum": ["5", "10", "15"],
+            "default": "5"
+          },
+          "dependentFeature": {
+            "type": "boolean",
+            "title": "Example Tenant Feature",
+            "description": "This boolean refetches when Product ID changes",
+            "ui:widget": "ExampleActiveWidget",
+            "ui:props": {
+              "fetch:url": "$${{backend.baseUrl}}/api/proxy/dummyjson/products/$${{current.retriggerTests.tenantId}}",
+              "fetch:response:value": "stock > 30",
+              "fetch:retrigger": ["current.retriggerTests.tenantId"]
+            }
+          }
+        }
+      },
+      "errorHandlingTests": {
+        "type": "object",
+        "title": "Example Error Handling Tests",
+        "description": "Silent errors stay on the control and retries still resolve",
+        "properties": {
+          "silentErrorFeature": {
+            "type": "boolean",
+            "title": "Silent Error Handling",
+            "description": "Errors are suppressed and the default value is shown",
+            "ui:widget": "ExampleActiveWidget",
+            "ui:props": {
+              "fetch:url": "$${{backend.baseUrl}}/api/proxy/dummyjson/products/999999",
+              "fetch:response:value": "stock > 0",
+              "fetch:response:default": false,
+              "fetch:error:silent": true
+            }
+          },
+          "retryFeature": {
+            "type": "boolean",
+            "title": "Feature with Retry",
+            "description": "Retries a successful fetch",
+            "ui:widget": "ExampleActiveWidget",
+            "ui:props": {
+              "fetch:url": "$${{backend.baseUrl}}/api/proxy/dummyjson/products/6",
+              "fetch:response:value": "stock > 0",
+              "fetch:retry:maxAttempts": 2,
+              "fetch:retry:delay": 200,
+              "fetch:retry:backoff": 1
+            }
+          }
+        }
+      }
+    }
+}

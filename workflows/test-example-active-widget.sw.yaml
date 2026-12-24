@@ -1,0 +1,32 @@
+id: test-example-active-widget
+version: '1.0'
+specVersion: '0.8'
+name: Test ExampleActiveWidget
+description: Testing a custom Active widget registered as ExampleActiveWidget
+annotations:
+  - "workflow-type/infrastructure"
+dataInputSchema: schemas/test-example-active-widget__main-schema.json
+extensions:
+  - extensionid: workflow-output-schema
+    outputSchema: schemas/workflow-output-schema.json
+start: StartState
+functions:
+  - name: runActionFunction
+    type: custom
+    operation: sysout
+  - name: successResult
+    type: expression
+    operation: '{ "result": { "message": "ExampleActiveWidget test completed successfully" } }'
+states:
+  - name: StartState
+    type: operation
+    actions:
+      - name: runAction
+        functionRef:
+          refName: runActionFunction
+          arguments:
+            message: '"Workflow completed with input: " + (. | tostring)'
+      - name: setOutput
+        functionRef:
+          refName: successResult
+    end: true
